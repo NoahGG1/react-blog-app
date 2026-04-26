@@ -3,12 +3,14 @@ import{useEffect, useState} from 'react';
 import CommentBox from './CommentForm';
 import CommentList from './CommentList';
 import axios from 'axios';
+import {useAuth} from '../LogIn/Auth';
 
 function IndividualPostPage(){
     const {id} = useParams();
     const [post, setPost] = useState(null);
     const [user, setUser] = useState(null);
     const [comments, setComments] = useState([]);
+    const {user: loggedInUser} = useAuth();
 
     useEffect(() => {                                                   
         axios.get(`https://jsonplaceholder.typicode.com/posts/${id}`)  
@@ -43,7 +45,7 @@ function IndividualPostPage(){
 
     return (
         <div className= "individual-post-page">
-            <Link to = "/" className= "back-link">Back to all posts</Link>
+            <Link to = "/blog" className= "back-link">Back to all posts</Link>
             <h1>{post.title}</h1>
             <div className= "post-meta">
                 <span>By {user ? user.name : 'Unknown author'}</span>
@@ -53,7 +55,13 @@ function IndividualPostPage(){
                 <p>{post.body}</p>
             </div>
             <CommentList comments={comments}/>
-            <CommentBox postComments={comments} onCommentAdded={addComment}/>
+            {loggedInUser ? (
+                <CommentBox postId={id} onCommentAdded={addComment}/>
+            ) : (
+                <div className='leave_comment'>
+                <p>Please <Link to="/login">Log In</Link> to leave a comment.</p>
+                </div>
+            )}
         </div>
     );
 }

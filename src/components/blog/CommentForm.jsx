@@ -1,22 +1,23 @@
 import {useState} from 'react';
 import axios from 'axios';
+import {useAuth} from '../LogIn/Auth';
 
 function CommentForm({postId, onCommentAdded}) {
+    const {user} = useAuth();
     const [comment, setComment] = useState('');
-    const [name, setName] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
     const handleSubmit = (e) => {
         e.preventDefault()
 
-        if(!name.trim() || !comment.trim()){
-            alert('Please fill out name and comment');
+        if(!comment.trim()){
+            alert('Please fill out comment');
             return;
         }
 
         setSubmitting(true);
         const newComment = {
-            name: name,
+            name: user.username,
             body: comment,
             postId: postId,
         };
@@ -24,7 +25,6 @@ function CommentForm({postId, onCommentAdded}) {
         axios.post(`https://jsonplaceholder.typicode.com/posts/${postId}/comments`, newComment)  //Add new comment
         .then(response => {
             onCommentAdded(response.data);
-            setName('');
             setComment('');
         })
         .catch(error => {
@@ -37,7 +37,7 @@ function CommentForm({postId, onCommentAdded}) {
         <div className='comment-form-container'>
             <h3>Leave a Comment</h3>
             <form onSubmit={handleSubmit} className='comment-form'>
-                <input type='text' placeholder='Your Name' value={name} onChange={(e) => setName(e.target.value)} required />
+               {/*<input type='text' placeholder='Your Name' value={name} onChange={(e) => setName(e.target.value)} required />*/}
                 <textarea placeholder='Write a comment' value={comment} onChange={(e) => setComment(e.target.value)} required/>
                 <button type='submit' disabled={submitting}>
                     {submitting ? 'Posting...' : 'Post Comment'}
